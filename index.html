@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitbox | الحلول الرقمية</title>
+  <style>
+    :root {
+      --bg-dark: #07090f;
+      --text-main: #f3f6ff;
+      --text-muted: #a6b0c8;
+      --accent-pink: #ff4fd8;
+      --accent-cyan: #2cf5ff;
+      --accent-violet: #9b5cff;
+      --border-size: 2px;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.65;
+    }
+
+    /* خلفية الشموع اليابانية والخط الوردي */
+    #chart-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* بطاقة زجاجية عالية الشفافية مع توهج على الحافة فقط مع عقارب الساعة */
+    .neon-card {
+      position: relative;
+      border-radius: var(--radius);
+      background: rgba(10, 14, 26, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 28px 24px;
+    }
+
+    .neon-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: var(--border-size);
+      background: conic-gradient(
+        from var(--angle, 0deg),
+        rgba(44, 245, 255, 0.25) 0deg,
+        var(--accent-cyan) 55deg,
+        var(--accent-pink) 135deg,
+        var(--accent-violet) 210deg,
+        rgba(44, 245, 255, 0.25) 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px rgba(44, 245, 255, 0.55))
+              drop-shadow(0 0 8px rgba(255, 79, 216, 0.35));
+      animation: spinClock 7s linear infinite;
+    }
+
+    @keyframes spinClock {
+      to {
+        --angle: 360deg;
+      }
+    }
+
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    header.hero {
+      text-align: center;
+      padding: 36px 24px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(10, 14, 26, 0.45);
+      border: 1px solid rgba(44, 245, 255, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 22px;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 18, 34, 0.65);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(44, 245, 255, 0.22), rgba(255, 79, 216, 0.22));
+      border-color: rgba(44, 245, 255, 0.6);
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* شبكة الخدمات 2x2 */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .service-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      color: var(--accent-cyan);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .service-card p {
+      color: var(--text-main);
+      font-size: 0.96rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* قسم التواصل */
+    .contact-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .email-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .email-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(8, 12, 22, 0.65);
+      border: 1px solid rgba(255, 79, 216, 0.45);
+      color: #ff9be9;
+      font-family: monospace;
+      font-size: 0.95rem;
+      direction: ltr;
+    }
+
+    form.contact-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 12, 22, 0.58);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="chart-canvas"></canvas>
+
+  <main class="page-wrap">
+    <header class="neon-card hero">
+      <span class="brand-badge">KITBOX • DIGITAL PORTFOLIO</span>
+      <h1>Kitbox</h1>
+      <p>
+        منصة حلول رقمية متكاملة تجمع بين التصميم العصري، المواقع التفاعلية،
+        الأتمتة الذكية، وصناعة المحتوى البصري بأسلوب واضح وعملي.
+      </p>
+      <div class="cta-row">
+        <a href="#services" class="btn btn-primary">استكشف الخدمات</a>
+        <a href="#contact" class="btn">تواصل معنا</a>
+      </div>
+    </header>
+
+    <section id="services">
+      <h2 class="section-title">الخدمات</h2>
+      <div class="services-grid">
+        <article class="neon-card service-card">
+          <h3>تطوير مواقع ويب حديثة</h3>
+          <p>بناء صفحات ومواقع تعريفية وتفاعلية سريعة الاستجابة على الهواتف والحواسيب مع واجهات جذابة.</p>
+        </article>
+
+        <article class="neon-card service-card">
+          <h3>تصميم الهويات والواجهات</h3>
+          <p>ابتكار واجهات عصرية وتصاميم بصرية متناسقة تبرز هوية المشروع وتمنح المستخدم تجربة سلسة.</p>
+        </article>
+
+        <article class="neon-card service-card">
+          <h3>الأتمتة والبوتات الذكية</h3>
+          <p>تبسيط المهام المتكررة وتنظيم سير العمل بأدوات ذكية توفر الوقت وتقلل الأخطاء اليدوية.</p>
+        </article>
+
+        <article class="neon-card service-card">
+          <h3>المحتوى الرقمي والعروض</h3>
+          <p>إعداد مواد رقمية، نصوص تعريفية، وعروض تقديمية منظمة تساعدك على عرض أعمالك بثقة.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="neon-card contact-box">
+      <h2 class="section-title" style="margin-bottom: 4px;">تواصل مع Kitbox</h2>
+      <div class="email-line">
+        <span>البريد الإلكتروني المباشر:</span>
+        <span id="email-text" class="email-pill">Bdwb77798@gmail.com</span>
+        <button type="button" id="copy-btn" class="btn">نسخ البريد</button>
+      </div>
+
+      <form id="contact-form" class="contact-form">
+        <input type="text" id="sender-name" placeholder="اسمك الكريم" required />
+        <input type="email" id="sender-email" placeholder="بريدك الإلكتروني" required />
+        <textarea id="sender-message" placeholder="اكتب تفاصيل مشروعك أو رسالتك هنا..." required></textarea>
+        <div class="cta-row" style="justify-content: flex-start;">
+          <button type="submit" class="btn btn-primary">إرسال عبر البريد</button>
+        </div>
+        <div id="status-msg" class="status-msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // خلفية شموع يابانية تفاعلية مع خط اتجاه وردي
+    const canvas = document.getElementById("chart-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width, height, candles = [];
+    let pointer = { x: null, y: null };
+
+    function initCandles() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const step = 22;
+      const count = Math.ceil(width / step) + 4;
+      let price = height * 0.55;
+      candles = [];
+
+      for (let i = 0; i < count; i++) {
+        const open = price;
+        const delta = (Math.random() - 0.48) * 34;
+        const close = Math.max(height * 0.22, Math.min(height * 0.82, open + delta));
+        const high = Math.min(open, close) - Math.random() * 18;
+        const low = Math.max(open, close) + Math.random() * 18;
+        price = close;
+
+        candles.push({
+          x: i * step,
+          open,
+          close,
+          high,
+          low,
+          bullish: close < open
+        });
+      }
+    }
+
+    function drawChart() {
+      ctx.clearRect(0, 0, width, height);
+
+      const hoverBoost = pointer.x !== null ? 0.28 : 0.16;
+
+      candles.forEach((c) => {
+        const dist = pointer.x !== null ? Math.abs(c.x - pointer.x) : 999;
+        const near = Math.max(0, 1 - dist / 140);
+        const alpha = hoverBoost + near * 0.24;
+
+        ctx.strokeStyle = c.bullish
+          ? `rgba(44, 245, 255, ${alpha})`
+          : `rgba(255, 79, 216, ${alpha})`;
+        ctx.fillStyle = c.bullish
+          ? `rgba(44, 245, 255, ${alpha * 0.75})`
+          : `rgba(255, 79, 216, ${alpha * 0.75})`;
+
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.high);
+        ctx.lineTo(c.x, c.low);
+        ctx.stroke();
+
+        const bodyTop = Math.min(c.open, c.close);
+        const bodyH = Math.max(4, Math.abs(c.close - c.open));
+        ctx.fillRect(c.x - 5, bodyTop, 10, bodyH);
+      });
+
+      // خط الاتجاه الوردي
+      if (candles.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const y = c.close;
+          if (idx === 0) ctx.moveTo(c.x, y);
+          else ctx.lineTo(c.x, y);
+        });
+        ctx.strokeStyle = "rgba(255, 79, 216, 0.48)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      initCandles();
+      drawChart();
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      drawChart();
+    });
+
+    initCandles();
+    drawChart();
+
+    // نسخ البريد الإلكتروني
+    const copyBtn = document.getElementById("copy-btn");
+    const statusMsg = document.getElementById("status-msg");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("Bdwb77798@gmail.com");
+        statusMsg.textContent = "تم نسخ البريد الإلكتروني Bdwb77798@gmail.com بنجاح.";
+      } catch {
+        statusMsg.textContent = "البريد الإلكتروني: Bdwb77798@gmail.com";
+      }
+    });
+
+    // إرسال النموذج عبر تطبيق البريد
+    const form = document.getElementById("contact-form");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("sender-name").value.trim();
+      const email = document.getElementById("sender-email").value.trim();
+      const message = document.getElementById("sender-message").value.trim();
+
+      const subject = encodeURIComponent(`رسالة جديدة من ${name} - Kitbox`);
+      const body = encodeURIComponent(`الاسم: ${name}\nالبريد: ${email}\n\nالرسالة:\n${message}`);
+      window.location.href = `mailto:Bdwb77798@gmail.com?subject=${subject}&body=${body}`;
+      statusMsg.textContent = "تم فتح تطبيق البريد لإرسال رسالتك إلى Bdwb77798@gmail.com.";
+    });
+  </script>
+</body>
+</html>
